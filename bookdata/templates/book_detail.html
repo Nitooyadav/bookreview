@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ book.title }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f4f4f6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .container {
+      margin-top: 40px;
+      margin-bottom: 60px;
+    }
+
+    .book-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .book-thumbnail img {
+      width: 250px;
+      height: auto;
+      border-radius: 5px;
+    }
+
+    .book-details {
+      flex: 1;
+    }
+
+    .book-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .book-author {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .book-rating {
+      color: #f5c518;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .book-price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .btn-buy {
+      background-color: #28a745;
+      border: none;
+      margin-top: 5px;
+    }
+
+    .book-description {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    .back-btn {
+      margin-bottom: 20px;
+    }
+
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  {% if session.get('user') %}
+    <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
+  {% endif %}
+
+  <div class="container">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary back-btn"><i class="bi bi-arrow-left"></i> Back to Books</a>
+    
+    <div class="book-header">
+      <div class="book-thumbnail">
+        {% if book.thumbnail %}
+          <img src="{{ book.thumbnail }}" alt="Book cover">
+        {% else %}
+          <img src="https://via.placeholder.com/250x350?text=No+Cover" alt="No cover">
+        {% endif %}
+      </div>
+      <div class="book-details">
+        <div class="book-title">{{ book.title }}</div>
+        <div class="book-author">{{ book.authors }}</div>
+        <div class="book-rating">
+          {% set full_stars = book.rating|float|int %}
+          {% set half_star = 1 if (book.rating|float - full_stars) >= 0.5 else 0 %}
+          {% set empty_stars = 5 - full_stars - half_star %}
+          {% for i in range(full_stars) %}
+            <i class="bi bi-star-fill"></i>
+          {% endfor %}
+          {% if half_star %}
+            <i class="bi bi-star-half"></i>
+          {% endif %}
+          {% for i in range(empty_stars) %}
+            <i class="bi bi-star"></i>
+          {% endfor %}
+          ({{ book.rating }})
+        </div>
+        <div class="book-price">{{ book.price }}</div>
+        {% if book.buy_link %}
+          <a href="{{ book.buy_link }}" target="_blank" class="btn btn-buy">Buy Now</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="book-description">
+      {{ book.description }}
+    </div>
+  </div>
+
+</body>
+</html>

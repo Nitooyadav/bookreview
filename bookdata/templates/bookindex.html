@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Books Gallery</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f4f4f6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+    }
+
+    .hero {
+      position: relative;
+      background: url('https://images.pexels.com/photos/159711/books-bookstore-book-reading-159711.jpeg') no-repeat center center/cover;
+      height: 50vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+    }
+
+    .search-bar {
+      max-width: 700px;
+      margin: -40px auto 30px;
+      background: #fff;
+      border-radius: 50px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      padding: 10px;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+      padding: 20px 0;
+    }
+
+    .book-thumb {
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .book-thumb img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-thumb:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 20px 0;
+      background-color: #222;
+      color: #fff;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+
+  {% if session.get('user') %}
+    <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
+  {% endif %}
+
+  <!--Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Discover Your Next Favorite Book</h1>
+      <p>Click on a book to see details</p>
+    </div>
+  </section>
+
+  <!-- Search Bar -->
+  <div class="search-bar">
+   <form method="post" action="/">
+    <div class="input-group">
+      <input type="text" class="form-control border-0 px-4 py-3" 
+             name="search" 
+             placeholder="Search books by title, author, or genre..." 
+             value="{{ query }}" 
+             style="border-radius:50px 0 0 50px; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+      <button class="btn btn-primary px-4 py-3" 
+              type="submit" 
+              style="border-radius:0 50px 50px 0; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+        Search
+      </button>
+    </div>
+  </form>
+  </div>
+
+  <!-- Books Grid -->
+  <div class="container">
+    <div class="books-grid">
+      {% for book in books %}
+      <a href="{{ url_for('book_detail', title=book.title) }}" class="book-thumb">
+        {% if book.thumbnail %}
+          <img src="{{ book.thumbnail }}" alt="{{ book.title }}">
+        {% else %}
+          <img src="https://via.placeholder.com/150x220?text=No+Cover" alt="No cover">
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    &copy; 2025 Books Gallery. All rights reserved.
+  </div>
+
+</body>
+</html>
+
